@@ -38,6 +38,29 @@ If "Wuxia Sheet" is missing from the list, reload the world after updating the m
 browser, open the Console tab and look for messages starting with `wuxia-sheet`. A successful start logs
 "Wuxia Sheet registered". A red message on screen when the world loads means registration failed.
 
+## Skill names
+
+The GM can change the names of skills and trades as they are shown, without changing the skills themselves:
+the keys, masteries, bonuses and the names stored on the actors stay the same.
+
+1. Open Foundry's settings, then Configure Settings, Module Settings (DC20 Wuxia Sheet).
+2. Click **Edit Skill Names**. Type a new name next to each skill or trade you want to rename. An empty field
+   keeps the DC20 name. **Clear all** empties every field.
+3. Click **Save**. Open Wuxia sheets and the chat log update at once, for every user.
+
+The names are one setting for the whole world, and only the GM can change them. They are used:
+
+- On characters that use the Wuxia Sheet: the skill and trade lists. Characters on other sheets keep the DC20
+  names.
+- In chat cards from those characters: every "&lt;Skill&gt; Check" in the card, such as "Awareness Check",
+  becomes "&lt;New name&gt; Check". This is done when a card is shown, so older cards change too. Cards from
+  characters on other sheets are not changed.
+
+Not covered: the roll window that opens before a roll, roll requests sent by the GM, and other places that list
+skills (item and effect settings, the system's skill dialogs). These still show the DC20 names. A custom skill
+that the character added on their own sheet keeps its real name while edit mode is on, because its name can then
+be typed in and would be saved.
+
 ## Color palette
 
 `palettes/wuxia.json` is a color palette for the DC20 system. It replaces the standard purple with cinnabar red
@@ -67,8 +90,10 @@ palette, you can edit its colors in the dialog and save them with **Update Color
 | File | Purpose |
 |---|---|
 | `scripts/wuxia-sheet.mjs` | Registers `Wuxia Sheet`. It extends the system's own character sheet class, so all sheet logic is inherited live from the system, and only swaps the template. |
+| `scripts/skill-names.mjs` | The Skill Names setting and window, and the display renaming on the sheet and in chat cards. |
 | `templates/character.hbs` | Unmodified copy of the system's character template (see `NOTICE.md`). This is the file to edit in later phases. |
-| `styles/wuxia-sheet.css` | Background image overrides, scoped to the `wuxia-sheet` class so only this sheet is affected. |
+| `templates/skill-names.hbs` | The Skill Names window. |
+| `styles/wuxia-sheet.css` | Background image overrides, scoped to the `wuxia-sheet` class so only this sheet is affected. Also the layout of the Skill Names window. |
 | `images/` | The replacement backgrounds. |
 
 ### Background image map

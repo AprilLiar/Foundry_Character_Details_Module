@@ -10,15 +10,31 @@
  *      which is how Foundry itself resolves the sheet class,
  *   3. when a character sheet of the system is first opened.
  * If none of that works, an error is shown on screen and the details are written to the browser console.
+ *
+ * Skill and trade names shown on this sheet can be changed by the GM, see skill-names.mjs.
  */
+import { initSkillNames, applySkillNames } from "./skill-names.mjs";
+
 const MODULE_ID = "wuxia-sheet";
 const SYSTEM_ID = "dc20rpg";
 const SYSTEM_SHEET_NAME = "DC20RpgActorSheet";
 const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/character.hbs`;
 
 let registered = false;
+let WuxiaSheetClass = null;
+
+/** True for the Wuxia Sheet class (or a class based on it). */
+function isWuxiaSheetClass(cls) {
+  return !!WuxiaSheetClass && typeof cls === "function"
+    && (cls === WuxiaSheetClass || cls.prototype instanceof WuxiaSheetClass);
+}
 
 Hooks.once("init", () => {
+  try {
+    initSkillNames(isWuxiaSheetClass);
+  } catch (error) {
+    console.error(`${MODULE_ID} | Could not set up the Skill Names setting.`, error);
+  }
   register(findSheetClass(cls => cls.name === SYSTEM_SHEET_NAME), "init");
 });
 
@@ -61,7 +77,20 @@ function registerWuxiaSheet(SystemSheet) {
     get template() {
       return TEMPLATE_PATH;
     }
+
+    /** @override Shows the GM's skill and trade names. Only the data for drawing the sheet changes. */
+    async getData(options) {
+      const context = await super.getData(options);
+      try {
+        applySkillNames(context);
+      } catch (error) {
+        console.warn(`${MODULE_ID} | Could not apply the skill names.`, error);
+      }
+      return context;
+    }
   }
+
+  WuxiaSheetClass = WuxiaActorSheet;
 
   foundry.documents.collections.Actors.registerSheet(MODULE_ID, WuxiaActorSheet, {
     types: ["character"],
