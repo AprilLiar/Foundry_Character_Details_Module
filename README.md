@@ -56,7 +56,9 @@ The names are one setting for the whole world, and only the GM can change them. 
   becomes "&lt;New name&gt; Check". This is done when a card is shown, so older cards change too. Cards from
   characters on other sheets are not changed.
 
-Not covered: the roll window that opens before a roll, roll requests sent by the GM, and other places that list
+- In the roll window that opens before a roll by those characters (its title and the "Roll: ..." button).
+
+Not covered: roll requests sent by the GM, and other places that list
 skills (item and effect settings, the system's skill dialogs). These still show the DC20 names. A custom skill
 that the character added on their own sheet keeps its real name while edit mode is on, because its name can then
 be typed in and would be saved.

@@ -34,6 +34,7 @@ export function initSkillNames(isWuxiaSheetClass) {
   });
 
   Hooks.on("renderChatMessageHTML", renameInChatCard);
+  Hooks.on("renderRollDialog", renameInRollDialog); // the DC20 window that opens before a roll
 }
 
 /** The saved names, as { skills: {key: name}, trades: {key: name} }, without empty entries. */
@@ -112,19 +113,33 @@ export function renameInChatCard(message, html) {
   try {
     const card = html?.querySelector?.(".chat_v2");
     if (!card) return;
-    const actor = speakerActor(message);
-    if (!actor || !isWuxiaSheet(sheetClassOf(actor))) return;
-
-    const pairs = renamePairs(actor);
-    if (!pairs.length) return;
-
-    const walker = card.ownerDocument.createTreeWalker(card, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const renamed = renameText(node.nodeValue, pairs);
-      if (renamed !== node.nodeValue) node.nodeValue = renamed;
-    }
+    renameInElement(speakerActor(message), card);
   } catch (error) {
     console.warn(`${MODULE_ID} | Could not rename skills in a chat card.`, error);
+  }
+}
+
+/** Renames skill checks in the roll window, when the rolling character is on the Wuxia Sheet. */
+export function renameInRollDialog(app, element) {
+  try {
+    const root = element ?? app?.element;
+    const content = root?.querySelector?.(".window-content") ?? root;
+    renameInElement(app?.actor, content);
+  } catch (error) {
+    console.warn(`${MODULE_ID} | Could not rename skills in the roll window.`, error);
+  }
+}
+
+/** Replaces "<Skill> Check" in all text inside an element, for an actor on the Wuxia Sheet. */
+function renameInElement(actor, root) {
+  if (!root || !actor || !isWuxiaSheet(sheetClassOf(actor))) return;
+  const pairs = renamePairs(actor);
+  if (!pairs.length) return;
+
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const renamed = renameText(node.nodeValue, pairs);
+    if (renamed !== node.nodeValue) node.nodeValue = renamed;
   }
 }
 
@@ -182,7 +197,7 @@ function createSkillNamesConfig() {
     };
 
     static PARTS = {
-      form: { template: `modules/${MODULE_ID}/templates/skill-names.hbs`, scrollable: [".wsn-lists"] }
+      form: { template: `modules/${MODULE_ID}/templates/skill-names.hbs` }
     };
 
     async _prepareContext() {
