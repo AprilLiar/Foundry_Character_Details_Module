@@ -191,7 +191,7 @@ function createSkillNamesConfig() {
       tag: "form",
       classes: ["wuxia-skill-names-config"],
       window: { title: "Wuxia Sheet: Skill Names", icon: "fa-solid fa-signature", resizable: true, contentClasses: ["standard-form"] },
-      position: { width: 460, height: 680 },
+      position: { width: 460, height: "auto" },
       form: { handler: WuxiaSkillNamesConfig.save, closeOnSubmit: true },
       actions: { clearAll: WuxiaSkillNamesConfig.clearAll }
     };

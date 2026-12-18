@@ -47,12 +47,9 @@
 
 /*
  * Skill Names window (Module Settings > Skill Names).
- * The whole window content scrolls; the buttons stay at the bottom.
+ * The list has its own maximum height and scrollbar, so it scrolls whatever the
+ * surrounding window does. The hint and the buttons stay outside the list.
  */
-#wuxia-skill-names .window-content {
-  overflow-y: auto;
-}
-
 #wuxia-skill-names .wsn-body {
   display: flex;
   flex-direction: column;
@@ -63,11 +60,10 @@
   margin: 0;
 }
 
-#wuxia-skill-names .form-footer {
-  position: sticky;
-  bottom: 0;
-  padding: 0.5rem 0;
-  background: var(--color-cool-5, var(--background, #1b1d24));
+#wuxia-skill-names .wsn-lists {
+  max-height: min(520px, calc(100vh - 220px));
+  overflow-y: auto !important;
+  padding-right: 0.5rem;
 }
 
 #wuxia-skill-names .wsn-lists .form-group label {
