@@ -58,6 +58,8 @@
   "--pc-secondary-light-alpha": "#dfdfdfcc",
   "--pc-secondary-dark": "#646464",
   "--pc-secondary-darker": "#262626",
+  "--pc-header-gradinet-1": "#3d110dcc",
+  "--pc-header-gradinet-2": "#7a2018cc",
   "--pc-text-color-1": "#ffffff",
   "--pc-text-color-2": "#000000",
   "--pc-background": "transparent",

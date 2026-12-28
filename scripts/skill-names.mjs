@@ -88,7 +88,9 @@ export function renamePairs(actor, names = getSkillNames(), config = globalThis.
   const pairs = new Map();
   for (const list of LISTS) {
     for (const [key, name] of Object.entries(names[list] ?? {})) {
-      const originals = [config?.[list]?.[key], actor?.system?.[list]?.[key]?.label];
+      const labels = [config?.[list]?.[key], actor?.system?.[list]?.[key]?.label];
+      // DC20 0.11 stores some names as translation keys, which can be shown either way
+      const originals = new Set(labels.flatMap(label => [label, localized(label)]));
       for (const original of originals) {
         if (typeof original === "string" && original.trim() && original.trim() !== name) {
           pairs.set(`${original.trim()} Check`, `${name} Check`);
@@ -163,7 +165,9 @@ function sheetClassOf(actor) {
 
 /** Redraws open Wuxia sheets and the chat log, so a change of names shows at once. */
 function refreshShownNames() {
-  for (const app of Object.values(ui.windows ?? {})) {
+  // Open V1 sheets are listed in ui.windows, V2 sheets in foundry.applications.instances
+  const apps = [...Object.values(ui.windows ?? {}), ...(foundry.applications?.instances?.values() ?? [])];
+  for (const app of apps) {
     if (isWuxiaSheet(app?.constructor)) app.render(false);
   }
   const messages = game.messages?.contents?.slice(-100) ?? [];
@@ -175,6 +179,12 @@ function refreshShownNames() {
       // see above
     }
   }
+}
+
+/** The translation of a label, or the label itself if it is not a translation key. */
+function localized(label) {
+  if (typeof label !== "string") return label;
+  return globalThis.game?.i18n?.localize?.(label) ?? label;
 }
 
 function escapeRegExp(text) {
@@ -206,7 +216,7 @@ function createSkillNamesConfig() {
         list,
         title: LIST_TITLES[list],
         rows: Object.entries(CONFIG.DC20RPG?.[list] ?? {})
-          .map(([key, original]) => ({ key, original, value: names[list][key] ?? "" }))
+          .map(([key, label]) => ({ key, original: localized(label), value: names[list][key] ?? "" }))
           .sort((a, b) => a.original.localeCompare(b.original))
       }));
       return { groups };
@@ -218,7 +228,7 @@ function createSkillNamesConfig() {
       const names = cleanNames(submitted);
       for (const list of LISTS) {
         for (const [key, name] of Object.entries(names[list])) {
-          if (name === CONFIG.DC20RPG?.[list]?.[key]) delete names[list][key];
+          if (name === localized(CONFIG.DC20RPG?.[list]?.[key])) delete names[list][key];
         }
       }
       await game.settings.set(MODULE_ID, SETTING, names);

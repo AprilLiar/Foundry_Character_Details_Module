@@ -1,7 +1,7 @@
 {
   "id": "wuxia-sheet",
   "title": "DC20 Wuxia Sheet",
-  "description": "An alternate character sheet for the DC20 system, styled with ink-wash and bamboo backgrounds. Phase 1: a copy of the original character sheet with new background images.",
+  "description": "An alternate character sheet for the DC20 system, styled with ink-wash and bamboo backgrounds. Works with the character sheet of DC20 0.10 and with the new one of DC20 0.11.",
   "version": "0.1.0",
   "compatibility": {
     "minimum": "14",
@@ -15,6 +15,14 @@
         "compatibility": {
           "minimum": "0.10.7.0",
           "verified": "0.10.7.0"
+        }
+      },
+      {
+        "id": "dc20rpg-dev",
+        "type": "system",
+        "compatibility": {
+          "minimum": "0.11.0.0",
+          "verified": "0.11.0.0"
         }
       }
     ]

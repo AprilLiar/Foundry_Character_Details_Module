@@ -2,14 +2,23 @@
 
 An alternate character sheet for the [DC20 system](https://github.com/pazindorb/dc20rpg) on Foundry VTT.
 
-**Phase 1 (this version):** a copy of the original DC20 character sheet, registered as a separate sheet named
-"Wuxia Sheet". The only visual change is the background images. Layout and behaviour are identical to the
-original sheet. Later phases will change the copy.
+A copy of the original DC20 character sheet, registered as a separate sheet named "Wuxia Sheet". It changes the
+background images and can show other names for skills and trades. Layout and behaviour are those of the original
+sheet.
+
+There are two versions of it in the module. The one that fits the installed DC20 system is used automatically:
+
+| Version | DC20 system | Based on |
+|---|---|---|
+| V1 | 0.10.x | The old character sheet, with a copy of its template |
+| V2 | 0.11 (in development) and the `dc20rpg-dev` test build | The new character sheet (AppV2), with the system's own templates |
+
+Characters that use the Wuxia Sheet keep it when the same world moves from 0.10 to 0.11.
 
 ## Requirements
 
 - Foundry VTT v14 (verified on 14.367)
-- DC20 system 0.10.7.0 or newer
+- DC20 system 0.10.7.0 or newer, or the `dc20rpg-dev` test build of 0.11
 
 ## Installing in Foundry
 
@@ -36,7 +45,7 @@ Only `character` actors can use it. NPCs, companions and storage actors keep the
 
 If "Wuxia Sheet" is missing from the list, reload the world after updating the module, then press F12 in the
 browser, open the Console tab and look for messages starting with `wuxia-sheet`. A successful start logs
-"Wuxia Sheet registered". A red message on screen when the world loads means registration failed.
+"Wuxia Sheet V1 registered" or "Wuxia Sheet V2 registered". A red message on screen when the world loads means registration failed.
 
 ## Skill names
 
@@ -67,10 +76,11 @@ be typed in and would be saved.
 
 `palettes/wuxia.json` is a color palette for the DC20 system. It replaces the standard purple with cinnabar red
 and gold, to match the Wuxia Sheet backgrounds. It is a complete palette in the system's own export format:
-18 of the 83 colors are changed, the rest are the system defaults. Changed: the primary colors, the table colors,
+20 of the 85 colors are changed, the rest are the system defaults. Changed: the primary colors, the table colors,
 the highlight and action point colors, the character sheet colors (main colors, tables, and the tints over the
 header, sidebar and class/ancestry bars). The NPC (blue) and storage (green) sheets and the resource and health
-colors are unchanged.
+colors are unchanged. DC20 0.11 has more colors, such as those of the attributes: they are not in the file, and
+the system fills them in with its defaults.
 
 To use it:
 
@@ -91,14 +101,14 @@ palette, you can edit its colors in the dialog and save them with **Update Color
 
 | File | Purpose |
 |---|---|
-| `scripts/wuxia-sheet.mjs` | Registers `Wuxia Sheet`. It extends the system's own character sheet class, so all sheet logic is inherited live from the system, and only swaps the template. |
+| `scripts/wuxia-sheet.mjs` | Registers `Wuxia Sheet`. It extends the system's own character sheet class, so all sheet logic is inherited live from the system. Contains V1 and V2. V1 also swaps the template. |
 | `scripts/skill-names.mjs` | The Skill Names setting and window, and the display renaming on the sheet and in chat cards. |
-| `templates/character.hbs` | Unmodified copy of the system's character template (see `NOTICE.md`). This is the file to edit in later phases. |
+| `templates/character.hbs` | Unmodified copy of the system's character template (see `NOTICE.md`). Only used by V1. |
 | `templates/skill-names.hbs` | The Skill Names window. |
 | `styles/wuxia-sheet.css` | Background image overrides, scoped to the `wuxia-sheet` class so only this sheet is affected. Also the layout of the Skill Names window. |
 | `images/` | The replacement backgrounds. |
 
-### Background image map
+### Background image map, V1
 
 | Slot | Original | Replacement |
 |---|---|---|
@@ -111,11 +121,19 @@ The system's colours and blend modes are left unchanged, so the images are tinte
 palette. Size and position are reset to `cover` and `center` because the original values were tuned for the
 original artwork.
 
+### Background image map, V2
+
+| Slot | Original | Replacement |
+|---|---|---|
+| Character header | `header_background.jpg` | `gold-bamboo.png`, with the palette's tint at half strength |
+| Rest of the sheet | No image | `ink-landscape.png` under a light or dark veil, following the interface theme |
+
 ## Known limitations
 
-- The template is a snapshot of system version 0.10.7.0. Later changes to the system's own template are not
+- V1: the template is a snapshot of system version 0.10.7.0. Later changes to the system's own template are not
   picked up. Changes to the system's sheet code can still break the copy, since the two must stay compatible.
-- Not yet tested inside a running Foundry. The template and styles were checked in a browser against the
-  system's real CSS, outside of Foundry.
+- V2 is based on an unfinished version of the system. Changes there can break it.
+- V2 has not been tested inside a running Foundry. It was checked in a browser with the system's real templates
+  and CSS, outside of Foundry.
 - The background images are 740x493 and 900x360 pixels and are stretched to larger areas, so they look soft.
   Check the licence of the images before distributing this module.

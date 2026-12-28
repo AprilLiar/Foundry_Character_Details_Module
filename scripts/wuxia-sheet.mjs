@@ -1,8 +1,13 @@
 /**
  * Wuxia Sheet: an alternate character sheet for the DC20 system.
  *
- * The sheet reuses all logic of the system's own character sheet and only swaps in this
- * module's copy of the template, so the layout can be changed here without touching the system.
+ * There are two versions, and the module registers the one that fits the installed system:
+ *   - V1, for DC20 0.10.x: based on the system's old sheet (ApplicationV1). Uses this module's copy of
+ *     the template.
+ *   - V2, for DC20 0.11 and the "dc20rpg-dev" test build: based on the system's new sheet
+ *     (ApplicationV2). Uses the system's own templates, so it follows changes made there.
+ * Both are called "Wuxia Sheet" and have the same sheet id, so a character that uses it keeps it when
+ * the system is updated.
  *
  * The system does not export its sheet class, so it has to be found first. In order:
  *   1. during "init", by searching the registered actor sheets for the class by name,
@@ -16,7 +21,6 @@
 import { initSkillNames, applySkillNames } from "./skill-names.mjs";
 
 const MODULE_ID = "wuxia-sheet";
-const SYSTEM_ID = "dc20rpg";
 const SYSTEM_SHEET_NAME = "DC20RpgActorSheet";
 const TEMPLATE_PATH = `modules/${MODULE_ID}/templates/character.hbs`;
 
@@ -47,23 +51,58 @@ Hooks.once("ready", () => {
 });
 
 // Last resort: the first time a character sheet of the system is shown, its class is known for sure
-Hooks.on("renderActorSheet", app => {
-  if (!registered && isSystemCharacterSheet(app)) register(app.constructor, "first sheet render");
-});
+for (const hook of ["renderActorSheet", "renderActorSheetV2"]) {
+  Hooks.on(hook, app => {
+    if (!registered && isSystemCharacterSheet(app)) register(app.constructor, "first sheet render");
+  });
+}
 
 function register(SystemSheet, stage) {
   if (registered || !SystemSheet) return;
   try {
-    registerWuxiaSheet(SystemSheet);
+    const isV2 = isApplicationV2(SystemSheet);
+    registerWuxiaSheet(isV2 ? createSheetV2(SystemSheet) : createSheetV1(SystemSheet));
     registered = true;
-    console.log(`${MODULE_ID} | Wuxia Sheet registered (${stage}), based on ${SystemSheet.name}.`);
+    console.log(`${MODULE_ID} | Wuxia Sheet ${isV2 ? "V2" : "V1"} registered (${stage}), based on ${SystemSheet.name}.`);
   } catch (error) {
     console.error(`${MODULE_ID} | (${stage}) Could not register the Wuxia Sheet.`, error);
   }
 }
 
-function registerWuxiaSheet(SystemSheet) {
-  class WuxiaActorSheet extends SystemSheet {
+/** True if the system's sheet is the new kind (DC20 0.11), false for the old kind (DC20 0.10). */
+function isApplicationV2(cls) {
+  const ApplicationV2 = foundry.applications?.api?.ApplicationV2;
+  return !!ApplicationV2 && cls.prototype instanceof ApplicationV2;
+}
+
+/** Shows the GM's skill and trade names. Only the data for drawing the sheet changes. */
+function withSkillNames(context) {
+  try {
+    applySkillNames(context);
+  } catch (error) {
+    console.warn(`${MODULE_ID} | Could not apply the skill names.`, error);
+  }
+  return context;
+}
+
+// The class name is part of the sheet id that is saved on characters: keep it the same in V1 and V2
+function createSheetV2(SystemSheet) {
+  return class WuxiaActorSheet extends SystemSheet {
+
+    /** @override */
+    static DEFAULT_OPTIONS = {
+      classes: ["wuxia-sheet"] // css hook for the module styles, added to the system's own classes
+    };
+
+    /** @override */
+    async _prepareContext(options) {
+      return withSkillNames(await super._prepareContext(options));
+    }
+  };
+}
+
+function createSheetV1(SystemSheet) {
+  return class WuxiaActorSheet extends SystemSheet {
 
     /** @override */
     static get defaultOptions() {
@@ -78,18 +117,14 @@ function registerWuxiaSheet(SystemSheet) {
       return TEMPLATE_PATH;
     }
 
-    /** @override Shows the GM's skill and trade names. Only the data for drawing the sheet changes. */
+    /** @override */
     async getData(options) {
-      const context = await super.getData(options);
-      try {
-        applySkillNames(context);
-      } catch (error) {
-        console.warn(`${MODULE_ID} | Could not apply the skill names.`, error);
-      }
-      return context;
+      return withSkillNames(await super.getData(options));
     }
-  }
+  };
+}
 
+function registerWuxiaSheet(WuxiaActorSheet) {
   WuxiaSheetClass = WuxiaActorSheet;
 
   foundry.documents.collections.Actors.registerSheet(MODULE_ID, WuxiaActorSheet, {
@@ -106,7 +141,7 @@ function registerWuxiaSheet(SystemSheet) {
 /** True for a sheet that belongs to the DC20 system and is showing a character. */
 function isSystemCharacterSheet(sheet) {
   if (sheet?.actor?.type !== "character") return false;
-  return sheet.constructor?.name === SYSTEM_SHEET_NAME || String(sheet.template ?? "").includes(`systems/${SYSTEM_ID}/`);
+  return sheet.constructor?.name === SYSTEM_SHEET_NAME || String(sheet.template ?? "").includes("systems/dc20rpg");
 }
 
 /**

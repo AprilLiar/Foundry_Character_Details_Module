@@ -46,6 +46,37 @@
 }
 
 /*
+ * V2 sheet (DC20 0.11). The system uses one image here, behind the character header; the landscape goes
+ * behind the rest of the sheet. "actor-v13" is the system's class for its new actor sheets.
+ */
+
+/* Header. The palette's tint is kept, but at half strength: at full strength it hides the image. */
+.dc20rpg.wuxia-sheet.actor-v13 .pc-sheet-header .actor-details {
+  background:
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--pc-header-gradinet-2) 50%, transparent),
+      color-mix(in srgb, var(--pc-header-gradinet-1) 50%, transparent)
+    ),
+    url("../images/gold-bamboo.png") center / cover no-repeat;
+}
+
+/* Sheet body. A veil in the colour of the interface theme keeps the text readable. */
+.dc20rpg.wuxia-sheet.actor-v13 {
+  --wuxia-veil: rgb(236 230 218 / 72%);
+}
+
+.dc20rpg.wuxia-sheet.actor-v13.theme-dark {
+  --wuxia-veil: rgb(20 18 18 / 78%);
+}
+
+.dc20rpg.wuxia-sheet.actor-v13 .window-content {
+  background:
+    linear-gradient(var(--wuxia-veil), var(--wuxia-veil)),
+    url("../images/ink-landscape.png") center / cover no-repeat;
+}
+
+/*
  * Skill Names window (Module Settings > Skill Names).
  * The list has its own maximum height and scrollbar, so it scrolls whatever the
  * surrounding window does. The hint and the buttons stay outside the list.
